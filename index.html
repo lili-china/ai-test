@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>荣耀峡谷 · 3D 英雄竞技</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,5 92,28 82,80 50,96 18,80 8,28' fill='%23d6ad60'/><text x='50' y='63' text-anchor='middle' font-size='44' fill='%23101524'>曜</text></svg>" />
+</head>
+<body>
+  <div id="app">
+    <section id="lobby" class="lobby">
+      <div class="lobby-bg-grid"></div>
+      <header class="top-nav">
+        <div class="brand">
+          <div class="brand-emblem">曜</div>
+          <div><div class="brand-title">荣耀峡谷</div><div class="brand-sub">HONOR ARENA · 原创 3D 竞技</div></div>
+        </div>
+        <div class="mode-pill"><span class="live-dot"></span> 实时三维建模 · 全技能可战</div>
+        <div class="nav-actions">
+          <button id="help-btn" class="ghost-btn">操作指南</button>
+          <button id="sound-toggle-lobby" class="icon-btn" title="音效开关">音效 开</button>
+        </div>
+      </header>
+
+      <div class="lobby-main">
+        <aside class="roster-panel glass-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">HERO ROSTER</span><h2>六大定位</h2></div>
+            <span id="hero-count" class="hero-count">6 / 6 位</span>
+          </div>
+          <div id="role-filters" class="role-filters" role="group" aria-label="按定位筛选英雄">
+            <button class="role-filter active" data-role="all" aria-pressed="true">全部</button>
+            <button class="role-filter" data-role="坦克" aria-pressed="false">坦克</button>
+            <button class="role-filter" data-role="战士" aria-pressed="false">战士</button>
+            <button class="role-filter" data-role="刺客" aria-pressed="false">刺客</button>
+            <button class="role-filter" data-role="法师" aria-pressed="false">法师</button>
+            <button class="role-filter" data-role="射手" aria-pressed="false">射手</button>
+            <button class="role-filter" data-role="辅助" aria-pressed="false">辅助</button>
+          </div>
+          <div class="roster-meta"><span id="roster-count-text">显示全部 6 位英雄</span><button type="button" id="reset-filter-btn" class="roster-reset hidden">重置筛选</button></div>
+          <div id="hero-list" class="hero-list"></div>
+          <div class="roster-note"><span>建模规格</span><b>分层骨骼 · 独立武器 · 动态特效</b></div>
+        </aside>
+
+        <section class="showcase">
+          <div id="preview-container" class="preview-container"></div>
+          <div class="showcase-vignette"></div>
+          <div class="showcase-topline">
+            <div class="showcase-badges">
+              <span class="season-tag">S1 · 破晓远征</span>
+              <button type="button" id="detail-toggle-btn" class="detail-toggle-btn" aria-expanded="false" aria-controls="detail-panel">英雄详情</button>
+            </div>
+            <div class="model-tools" role="group" aria-label="模型查看工具">
+              <button id="wireframe-btn" class="model-tool">线框结构</button>
+              <button id="pose-btn" class="model-tool">技能动作</button>
+              <button id="rotate-btn" class="model-tool active">自动旋转</button>
+              <button id="reset-view-btn" class="model-tool">重置视角</button>
+            </div>
+          </div>
+          <div id="skin-picker" class="skin-picker">
+            <span>外观配色</span>
+            <button class="skin-chip active" data-skin="0"><i></i>经典</button>
+            <button class="skin-chip" data-skin="1"><i></i>星曜</button>
+            <button class="skin-chip" data-skin="2"><i></i>鎏金</button>
+          </div>
+          <div class="hero-stage-title">
+            <div id="stage-role" class="stage-role">重装坦克</div>
+            <h1 id="stage-name">重岳</h1>
+            <div id="stage-title" class="stage-title">不动如山 · 玄甲镇岳</div>
+          </div>
+          <div class="drag-hint"><span class="mouse-icon">↔</span> 拖拽旋转模型 · 滚轮缩放</div>
+        </section>
+
+        <aside id="detail-panel" class="detail-panel glass-panel" aria-label="英雄详情">
+          <div class="hero-heading">
+            <div><span id="detail-role" class="role-badge">坦克 / 前排</span><h2 id="detail-name">重岳</h2><p id="detail-subtitle">玄甲山神</p></div>
+            <div class="heading-side">
+              <div id="difficulty-badge" class="difficulty-badge">难度<br><b>★★☆</b></div>
+              <button type="button" class="detail-close-btn" aria-label="收起英雄详情">×</button>
+            </div>
+          </div>
+          <p id="hero-lore" class="hero-lore"></p>
+          <div id="stat-bars" class="stat-bars"></div>
+          <div class="skill-heading"><span>技能组</span><small>被动 + 三项主动技能</small></div>
+          <div id="passive-card" class="skill-card passive-card"></div>
+          <div id="skill-list" class="skill-list"></div>
+        </aside>
+      </div>
+
+      <footer class="launch-bar glass-panel">
+        <div class="launch-modes">
+          <button class="mode-card active" data-mode="5"><b>经典竞技 5v5</b><span>三路推塔 · 野怪龙魂 · 完整团战</span></button>
+          <button class="mode-card" data-mode="3"><b>极速交锋 3v3</b><span>紧凑节奏 · 更快装备成型</span></button>
+          <label class="difficulty-select">AI 强度
+            <select id="ai-difficulty"><option value="easy">轻松</option><option value="normal" selected>标准</option><option value="hard">高难</option></select>
+          </label>
+        </div>
+        <div class="launch-summary">
+          <div class="selected-mini"><span id="launch-swatch"></span><div><small>当前出战</small><b id="launch-hero-name">重岳</b></div></div>
+          <button id="start-btn" class="start-btn" title="选将界面按 Enter 快速开局"><span>进入峡谷</span><small>START MATCH</small><kbd class="start-kbd">Enter</kbd></button>
+        </div>
+      </footer>
+    </section>
+
+    <section id="game-view" class="game-view hidden">
+      <canvas id="game-canvas"></canvas>
+      <div id="damage-layer" class="damage-layer"></div>
+
+      <header class="battle-top">
+        <div class="team-score blue"><span id="blue-kills">0</span><small>我方</small></div>
+        <div class="match-clock"><b id="match-time">00:00</b><span id="game-mode-label">经典 5V5</span></div>
+        <div class="team-score red"><small>敌方</small><span id="red-kills">0</span></div>
+        <div class="top-resources">
+          <span class="gold-icon">◆</span><b id="gold-value">300</b>
+          <button id="sound-toggle-game" class="hud-icon-btn" title="音效开关">♪</button>
+          <button id="help-btn-game" class="hud-icon-btn" title="操作帮助">?</button>
+          <button id="exit-btn" class="hud-icon-btn" title="退出本局">×</button>
+        </div>
+      </header>
+
+      <div id="kill-feed" class="kill-feed"></div>
+      <div id="announcement" class="announcement hidden"><b id="announce-title"></b><span id="announce-sub"></span></div>
+      <div id="respawn-overlay" class="respawn-overlay hidden"><span>英雄阵亡</span><b id="respawn-countdown">5</b><small>秒后于泉水复活</small></div>
+      <div id="recall-bar" class="recall-bar hidden"><span>正在回城…</span><div><i id="recall-fill"></i></div></div>
+      <div id="target-banner" class="target-banner hidden"></div>
+
+      <aside class="battle-left">
+        <div class="buff-panel" id="buff-panel"></div>
+        <div class="minimap-wrap glass-hud">
+          <canvas id="minimap" width="220" height="220"></canvas>
+          <div class="minimap-footer"><span>点击小地图移动</span><button id="camera-lock-btn">视角跟随</button></div>
+        </div>
+      </aside>
+
+      <aside class="battle-right">
+        <div class="score-compact glass-hud">
+          <div class="score-header"><span>战绩面板</span><button id="scoreboard-btn">Tab</button></div>
+          <div id="score-rows"></div>
+        </div>
+        <div class="quick-shop glass-hud">
+          <div class="quick-shop-head"><span>装备商店 <kbd>P</kbd></span><button id="open-shop-btn">打开</button></div>
+          <div id="quick-items" class="quick-items"></div>
+          <div id="owned-items" class="owned-items"></div>
+        </div>
+      </aside>
+
+      <div class="battle-bottom">
+        <div class="player-portrait-wrap">
+          <div id="hud-portrait" class="hud-portrait">重</div>
+          <div class="level-badge" id="hud-level">1</div>
+        </div>
+        <div class="hud-center">
+          <div class="bars-row">
+            <div class="hp-bar"><i id="hud-hp-fill"></i><span id="hud-hp-text"></span></div>
+            <div class="mana-bar"><i id="hud-mana-fill"></i><span id="hud-mana-text"></span></div>
+          </div>
+          <div id="skill-bar" class="skill-bar">
+            <button class="skill-btn summoner" data-action="flash"><kbd>D</kbd><span class="skill-glyph">闪</span><small>闪现</small><i class="cd-mask"></i><b class="cd-text"></b></button>
+            <button class="skill-btn main-skill" data-skill="0"><kbd>Q</kbd><span class="skill-glyph"></span><small></small><i class="cd-mask"></i><b class="cd-text"></b></button>
+            <button class="skill-btn main-skill" data-skill="1"><kbd>W</kbd><span class="skill-glyph"></span><small></small><i class="cd-mask"></i><b class="cd-text"></b></button>
+            <button class="skill-btn main-skill" data-skill="2"><kbd>E</kbd><span class="skill-glyph"></span><small></small><i class="cd-mask"></i><b class="cd-text"></b></button>
+            <button class="skill-btn attack-skill" id="attack-btn"><span class="skill-glyph">斩</span><small>普攻</small></button>
+            <button class="skill-btn summoner" data-action="heal"><kbd>F</kbd><span class="skill-glyph">疗</span><small>治疗</small><i class="cd-mask"></i><b class="cd-text"></b></button>
+            <button class="skill-btn summoner" data-action="recall"><kbd>B</kbd><span class="skill-glyph">城</span><small>回城</small><i class="cd-mask"></i><b class="cd-text"></b></button>
+          </div>
+        </div>
+        <div class="player-stats-mini" id="player-stats-mini"></div>
+      </div>
+
+      <div id="touch-joystick" class="touch-joystick"><div></div></div>
+
+      <div id="shop-modal" class="modal-backdrop hidden">
+        <div class="shop-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
+          <div class="modal-header"><div><span class="eyebrow">EQUIPMENT</span><h2 id="shop-modal-title">峡谷装备铺</h2></div><div class="shop-gold">◆ <b id="shop-gold">300</b></div><button class="close-modal" data-close="shop-modal" aria-label="关闭装备商店">×</button></div>
+          <p class="shop-tip">装备立即生效；出售可返还 70% 价格。点击已购装备图标可出售。</p>
+          <div id="shop-grid" class="shop-grid"></div>
+          <div class="shop-owned"><span>已装备（最多 6 件）</span><div id="shop-owned-items"></div></div>
+        </div>
+      </div>
+
+      <div id="score-modal" class="modal-backdrop hidden">
+        <div class="score-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="score-modal-title">
+          <div class="modal-header"><h2 id="score-modal-title">对局战绩</h2><button class="close-modal" data-close="score-modal" aria-label="关闭战绩面板">×</button></div>
+          <div id="score-table-full"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="help-modal" class="modal-backdrop hidden">
+      <div class="help-modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+        <div class="modal-header"><div><span class="eyebrow">HOW TO PLAY · H</span><h2 id="help-modal-title">峡谷作战指南</h2></div><button class="close-modal" data-close="help-modal" aria-label="关闭操作指南">×</button></div>
+        <div class="help-grid">
+          <div><kbd>鼠标左键 / 右键</kbd><b>移动与攻击</b><p>点击地面移动、点击敌人追击普攻；按住右键可连续移动，滚轮缩放镜头。</p></div>
+          <div><kbd>Q / W / E</kbd><b>朝鼠标施放技能</b><p>按住预览范围、松开朝鼠标方向释放，点按快速施放；Esc 可取消当前瞄准。</p></div>
+          <div><kbd>A / Shift / 方向键</kbd><b>普攻与键盘移动</b><p>A 普攻目标，Shift+点击「斩」切换智能/就近模式；方向键 ↑↓←→ 直接走位。</p></div>
+          <div><kbd>D / F / B</kbd><b>闪现 · 治疗 · 回城</b><p>D 向鼠标方向闪现，F 恢复生命并加速，B 引导 3.5 秒回城（受击或移动打断）。</p></div>
+          <div><kbd>P / Tab</kbd><b>商店与战绩</b><p>P 开关装备商店（支持分类筛选与悬停属性对比）；Tab 查看全场战绩。</p></div>
+          <div><kbd>空格 / 小地图</kbd><b>视角跟随</b><p>空格切回英雄并恢复视角跟随；点击小地图移动，或点「自由视角」按钮切换锁定。</p></div>
+          <div><kbd>H / Esc</kbd><b>帮助与关闭弹窗</b><p>选将页和对局内按 H 开关本指南；按 Esc 或点击遮罩关闭最上层弹窗。</p></div>
+          <div><kbd>胜利条件</kbd><b>摧毁敌方水晶</b><p>攻破一路两座防御塔后敌方水晶护盾解除；超级兵会随高地塔告破加入兵线。</p></div>
+        </div>
+        <div class="help-footer"><p>推进节奏：清兵发育 → 商店成型 → 随兵线拆塔 → 争夺野区增益与龙魂 → 攻破水晶。</p><button class="primary-small" data-close="help-modal">明白了</button></div>
+      </div>
+    </div>
+
+    <div id="result-modal" class="modal-backdrop hidden">
+      <div class="result-modal glass-panel">
+        <div id="result-kicker" class="eyebrow">VICTORY</div>
+        <h1 id="result-title">胜利</h1>
+        <p id="result-subtitle">敌方水晶已被摧毁</p>
+        <div id="result-stats" class="result-stats"></div>
+        <div class="result-actions"><button id="back-lobby-btn" class="ghost-btn">返回选将</button><button id="restart-btn" class="start-btn"><span>再来一局</span></button></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
